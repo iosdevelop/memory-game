@@ -2,40 +2,35 @@
 
 namespace Drupal\memory_game;
 
-use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\Core\Routing\RouteSubscriberBase;
+use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
+use Drupal\Core\DependencyInjection\ContainerInjectionTrait;
+use Drupal\Core\Routing\RouteSubscriberBase;
 
 /**
- * Provides a Memory Game module.
+ * Provides dynamic routes for the Memory Game module.
  */
-class MemoryGame implements ContainerAwareInterface
+class MemoryGame extends RouteSubscriberBase implements ContainerInjectionInterface
 {
 
-    use ContainerAwareTrait;
+    use ContainerInjectionTrait;
 
     /**
      * {@inheritdoc}
      */
-    public static function create(ContainerInterface $container)
+    protected function alterRoutes(&$collection)
     {
-        return new static($container->get('router.route_provider'));
+        // Check if the route exists and alter it.
+        if ($route = $collection->get('memory_game.card_grid')) {
+            $route->setDefault('_controller', '\Drupal\memory_game\Controller\MemoryGameController::generateCardGrid');
+        }
     }
 
     /**
      * {@inheritdoc}
      */
-    public function routes()
+    protected function getModuleName()
     {
-        $route_collection = $this->routeProvider->routesByProvider('memory_game');
-        foreach ($route_collection as $route) {
-            if ($route->getPath() == '/memory-game/card-grid') {
-                $route->setDefaults([
-                    '_controller' => '\Drupal\memory_game\Controller\MemoryGameController::generateCardGrid',
-                ]);
-            }
-        }
+        return 'memory_game';
     }
 }

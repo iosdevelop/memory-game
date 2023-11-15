@@ -5,7 +5,7 @@ package: Custom
 core_version_requirement: ^8 || ^9
 version: 1.0.0
 dependencies:
-  - drupal:core
-  - drupal:views
-  - drupal:rest
+  - drupal:openapi
   - drupal:serialization
+  - drupal:system
+  - drupal:user
