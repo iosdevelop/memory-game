@@ -1,0 +1,11 @@
+name: 'Memory Game'
+type: module
+description: 'Provides an HTTP API endpoint for a memory game in Drupal.'
+package: Custom
+core_version_requirement: ^8 || ^9
+version: 1.0.0
+dependencies:
+  - drupal:core
+  - drupal:views
+  - drupal:rest
+  - drupal:serialization

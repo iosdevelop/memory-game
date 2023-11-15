@@ -3,7 +3,8 @@
     "description": "Drupal module that provides an HTTP API endpoint for building a memory game.",
     "type": "project",
     "require": {
-        "drupal/core": "^8.0"
+        "drupal/core": "^8.0",
+        "laminas/laminas-diactoros": "^3.3"
     },
     "autoload": {
         "psr-4": {
