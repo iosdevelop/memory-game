@@ -1,0 +1,28 @@
+openapi: 3.0.0
+info:
+  title: Memory Game API
+  version: 1.0.0
+paths:
+  /memory-game/card-grid:
+    get:
+      summary: Generate Memory Game Grid
+      parameters:
+        - name: rows
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 6
+        - name: columns
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 6
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          description: Bad request
