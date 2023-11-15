@@ -24,17 +24,37 @@ class MemoryGameController extends ControllerBase
      */
     public function generateCardGrid($rows = null, $columns = null)
     {
-        \Drupal::logger('memory_game')->debug('Rows: @rows, Columns: @columns', ['@rows' => $rows, '@columns' => $columns]);
+        // Retrieve parameters from the URL
+        $rows    = isset($_GET['rows']) ? intval($_GET['rows']) : 4;
+        $columns = isset($_GET['columns']) ? intval($_GET['columns']) : 6;
+
         // Validate input parameters.
         if (!is_numeric($rows) || !is_numeric($columns) || $rows <= 0 || $columns <= 0 || $rows > 6 || $columns > 6 || ($rows % 2 != 0 && $columns % 2 != 0)) {
-            return new JsonResponse(['error' => 'Invalid parameters.'], 400);
+            return new JsonResponse(['error' => 'Invalid parameters. Please check the values of rows = ' . $rows . ' and columns = ' . $columns . '. Ensure they are numeric, greater than 0, not exceeding 6, and either both even or both odd.'], 400);
         }
 
         // Implement logic to generate the memory game grid.
         $uniqueCardCount = ($rows * $columns) / 2;
         $totalCardCount  = $rows * $columns;
-        $uniqueCards     = ['D', 'G', 'S', 'B', 'R', 'A', 'N', 'W', 'Q', 'F', 'V', 'L', 'J', 'X'];
-
+        //$uniqueCards     = ['D', 'G', 'S', 'B', 'R', 'A', 'N', 'W', 'Q', 'F', 'V', 'L', 'J', 'X'];
+        $uniqueCards    = [
+            'Spider-Man',
+            'Iron Man',
+            'Thor',
+            'Hulk',
+            'Captain America',
+            'Black Widow',
+            'Doctor Strange',
+            'Black Panther',
+            'Wolverine',
+            'Quicksilver',
+            'Falcon',
+            'Vision',
+            'Loki',
+            'Jean Grey',
+            'Professor X',
+        ];
+        // Shuffle the unique cards to randomize their order.
         shuffle($uniqueCards);
 
         $response = [
@@ -67,6 +87,7 @@ class MemoryGameController extends ControllerBase
      */
     private function generateGrid(array $uniqueCards, $rows, $columns)
     {
+        // Generate the 2-dimensional array representing the grid.
         $grid       = [];
         $cardValues = array_slice($uniqueCards, 0, ($rows * $columns) / 2);
         $cardValues = array_merge($cardValues, $cardValues);
