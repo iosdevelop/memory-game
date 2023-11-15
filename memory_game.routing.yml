@@ -1,0 +1,14 @@
+memory_game.card_grid:
+  path: '/memory-game/card-grid'
+  defaults:
+    _controller: '\Drupal\memory_game\Controller\MemoryGameController::generateCardGrid'
+  requirements:
+    _permission: 'access content'
+  options:
+    parameters:
+      rows:
+        type: 'integer'
+        size: 2
+      columns:
+        type: 'integer'
+        size: 2
