@@ -126,9 +126,21 @@ class MemoryGameController extends ControllerBase
      */
     private function generateGrid(array $uniqueCards, $rows, $columns)
     {
+        // Validate input parameters.
+        if (!is_array($uniqueCards) || !is_numeric($rows) || !is_numeric($columns) || $rows <= 0 || $columns <= 0) {
+            // You can customize the error handling based on your application's requirements.
+            throw new \InvalidArgumentException('Invalid input parameters for generating the grid.');
+        }
+
+        // Ensure that the number of unique cards is sufficient for the grid.
+        $requiredCardCount = $rows * $columns / 2;
+        if (count($uniqueCards) < $requiredCardCount) {
+            // You can customize the error handling based on your application's requirements.
+            throw new \RuntimeException('Insufficient unique cards for generating the grid.');
+        }
         // Generate the 2-dimensional array representing the grid.
         $grid       = [];
-        $cardValues = array_slice($uniqueCards, 0, ($rows * $columns) / 2);
+        $cardValues = array_slice($uniqueCards, 0, $requiredCardCount);
         $cardValues = array_merge($cardValues, $cardValues);
         shuffle($cardValues);
 
