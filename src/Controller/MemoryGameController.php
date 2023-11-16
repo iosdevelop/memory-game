@@ -37,8 +37,8 @@ class MemoryGameController extends ControllerBase
             ],
                 'data' => '{ }',
             ], 400);
-            //check if equal to zero
-        elseif ($rows <= 0 || $columns <= 0 ) {
+        //check if equal to zero
+        elseif ($rows <= 0 || $columns <= 0) {
             return new JsonResponse(['meta' => [
                 'success' => false,
                 'message' => 'The values of `rows` and `columns` should be greater than zero.'
@@ -56,12 +56,12 @@ class MemoryGameController extends ControllerBase
             ], 400);
         }
         //check if both odd
-        elseif ($rows % 2 != 0 || $columns % 2 != 0) {
+        elseif ($rows % 2 != 0 && $columns % 2 != 0) {
             return new JsonResponse(['meta' => [
-                'success'         => false,
-                'message'         => 'Either `rows` or `columns` should be even.'
+                'success' => false,
+                'message' => 'Either `rows` or `columns` should be even.'
             ],
-                'data' =>'{ }',
+                'data' => '{ }',
             ], 400);
         }
 
@@ -69,8 +69,8 @@ class MemoryGameController extends ControllerBase
         // Implement logic to generate the memory game grid.
         $uniqueCardCount = ($rows * $columns) / 2;
         $totalCardCount  = $rows * $columns;
-        $uniqueCards     = ['D', 'G', 'S', 'B', 'R', 'A', 'N', 'W', 'Q', 'F', 'V', 'L', 'J', 'X'];
-        $uniqueCards2    = [
+        //$uniqueCards     = ['D', 'G', 'S', 'B', 'R', 'A', 'N', 'W', 'Q', 'F', 'V', 'L', 'J', 'X'];
+        $uniqueCards = [
             'Spider-Man',
             'Iron Man',
             'Thor',
@@ -86,6 +86,9 @@ class MemoryGameController extends ControllerBase
             'Loki',
             'Jean Grey',
             'Professor X',
+            'Scarlet Witch',
+            'Ant-Man',
+            'Deadpool',
         ];
         // Shuffle the unique cards to randomize their order creating new keys.
         shuffle($uniqueCards);
