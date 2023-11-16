@@ -12,38 +12,9 @@ function memory_game_help($route_name, $route_match)
 {
     switch ($route_name) {
         case 'help.page.memory_game':
-            $output = '<p>' . t('Welcome to the Memory Game module help page.') . '</p>';
-            $output .= '<h3>' . t('Description') . '</h3>';
-            $output .= '<p>' . t('The Memory Game module provides an HTTP API endpoint for a memory game in Drupal. It allows you to create, manage, and play memory games through a web interface or external applications.') . '</p>';
-
-            $output .= '<h3>' . t('Dependencies') . '</h3>';
-            $output .= '<p>' . t('This module depends on the following Drupal modules:') . '</p>';
-            $output .= '<ul>';
-            $output .= '<li>' . t('OpenAPI') . '</li>';
-            $output .= '<li>' . t('Serialization') . '</li>';
-            $output .= '<li>' . t('System') . '</li>';
-            $output .= '<li>' . t('User') . '</li>';
-            // Add any additional dependencies here.
-            $output .= '</ul>';
-
-            $output .= '<h3>' . t('Configuration') . '</h3>';
-            $output .= '<p>' . t('No additional configuration is required after installing the module. You can access the memory game API endpoint and configure game settings through the Drupal admin interface.') . '</p>';
-
-            $output .= '<h3>' . t('Usage') . '</h3>';
-            $output .= '<p>' . t('To use the Memory Game module, follow these steps:') . '</p>';
-            $output .= '<ol>';
-            $output .= '<li>' . t('Install and enable the module.') . '</li>';
-            $output .= '<li>' . t('Configure game settings through the Drupal admin interface.') . '</li>';
-            $output .= '<li>' . t('Access the memory game API endpoint to interact with the game programmatically.') . '</li>';
-            // Add any specific usage instructions here.
-            $output .= '</ol>';
-
-            // Feel free to include more sections based on the specific features and information your module provides.
-
-            return $output;
+            return '<p>' . t('A module that provides an HTTP API endpoint for a memory game.') . '</p>';
     }
 }
-
 
 /**
  * Implements hook_theme_suggestions_HOOK_alter() for block templates.
