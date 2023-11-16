@@ -25,19 +25,52 @@ class MemoryGameController extends ControllerBase
     public function generateCardGrid($rows = null, $columns = null)
     {
         // Retrieve parameters from the URL
-        $rows    = isset($_GET['rows']) ? intval($_GET['rows']) : 4;
-        $columns = isset($_GET['columns']) ? intval($_GET['columns']) : 6;
+        $rows    = isset($_GET['rows']) ? ($_GET['rows']) : 3;
+        $columns = isset($_GET['columns']) ? ($_GET['columns']) : 3;
 
         // Validate input parameters.
-        if (!is_numeric($rows) || !is_numeric($columns) || $rows <= 0 || $columns <= 0 || $rows > 6 || $columns > 6 || ($rows % 2 != 0 && $columns % 2 != 0)) {
-            return new JsonResponse(['error' => 'Invalid parameters. Please check the values of rows = ' . $rows . ' and columns = ' . $columns . '. Ensure they are numeric, greater than 0, not exceeding 6, and either both even or both odd.'], 400);
+        //check if numeric
+        if (!is_numeric($rows) || !is_numeric($columns))
+            return new JsonResponse(['meta' => [
+                'success' => false,
+                'message' => 'The values of `rows` and `columns` should be numeric.'
+            ],
+                'data' => '{ }',
+            ], 400);
+            //check if equal to zero
+        elseif ($rows <= 0 || $columns <= 0 ) {
+            return new JsonResponse(['meta' => [
+                'success' => false,
+                'message' => 'The values of `rows` and `columns` should be greater than zero.'
+            ],
+                'data' => '{ }',
+            ], 400);
         }
+        // check if greater than 6
+        elseif ($rows > 6 || $columns > 6) {
+            return new JsonResponse(['meta' => [
+                'success' => false,
+                'message' => 'The values of `rows` or `columns` should not exceed 6.'
+            ],
+                'data' => '{ }',
+            ], 400);
+        }
+        //check if both odd
+        elseif ($rows % 2 != 0 || $columns % 2 != 0) {
+            return new JsonResponse(['meta' => [
+                'success'         => false,
+                'message'         => 'Either `rows` or `columns` should be even.'
+            ],
+                'data' =>'{ }',
+            ], 400);
+        }
+
 
         // Implement logic to generate the memory game grid.
         $uniqueCardCount = ($rows * $columns) / 2;
         $totalCardCount  = $rows * $columns;
-        //$uniqueCards     = ['D', 'G', 'S', 'B', 'R', 'A', 'N', 'W', 'Q', 'F', 'V', 'L', 'J', 'X'];
-        $uniqueCards    = [
+        $uniqueCards     = ['D', 'G', 'S', 'B', 'R', 'A', 'N', 'W', 'Q', 'F', 'V', 'L', 'J', 'X'];
+        $uniqueCards2    = [
             'Spider-Man',
             'Iron Man',
             'Thor',
@@ -54,7 +87,7 @@ class MemoryGameController extends ControllerBase
             'Jean Grey',
             'Professor X',
         ];
-        // Shuffle the unique cards to randomize their order.
+        // Shuffle the unique cards to randomize their order creating new keys.
         shuffle($uniqueCards);
 
         $response = [
@@ -68,6 +101,9 @@ class MemoryGameController extends ControllerBase
                 'cards' => $this->generateGrid($uniqueCards, $rows, $columns),
             ],
         ];
+
+        // Convert the response to JSON with the desired format
+        $jsonResponse = json_encode($response, JSON_PRETTY_PRINT);
 
         return new JsonResponse($response);
     }
@@ -83,7 +119,7 @@ class MemoryGameController extends ControllerBase
      *   The number of columns.
      *
      * @return array
-     *   The generated grid.
+     *   The generated grid made private so its not called from outside the class.
      */
     private function generateGrid(array $uniqueCards, $rows, $columns)
     {
