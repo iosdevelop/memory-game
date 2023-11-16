@@ -16,5 +16,8 @@
             "name": "Andre Morrison",
             "email": "2767465+iosdevelop@users.noreply.github.com"
         }
-    ]
+    ],
+    "require-dev": {
+        "phpunit/phpunit": "^9"
+    }
 }
