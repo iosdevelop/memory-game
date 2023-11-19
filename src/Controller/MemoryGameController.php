@@ -10,6 +10,24 @@ use Symfony\Component\HttpFoundation\JsonResponse;
  */
 class MemoryGameController extends ControllerBase
 {
+    /**
+     * The Memory Game service.
+     *
+     * @var \Drupal\memory_game\MemoryGameService
+     */
+
+    protected $memoryGameService;
+
+    /**
+     * Constructs a new MemoryGameController object.
+     *
+     * @param \Drupal\memory_game\MemoryGameService $memory_game_service
+     *   The Memory Game service.
+     */
+    public function __construct(MemoryGameService $memory_game_service)
+    {
+        $this->memoryGameService = $memory_game_service;
+    }
 
     /**
      * Generates the memory game grid.
@@ -37,23 +55,24 @@ class MemoryGameController extends ControllerBase
         $uniqueCardCount = ($rows * $columns) / 2;
         $totalCardCount  = $rows * $columns;
         //$uniqueCards     = ['D', 'G', 'S', 'B', 'R', 'A', 'N', 'W', 'Q', 'F', 'V', 'L', 'J', 'X'];
-        $uniqueCards    = [
-            'Spider-Man',
-            'Iron Man',
-            'Thor',
-            'Hulk',
-            'Captain America',
-            'Black Widow',
-            'Doctor Strange',
-            'Black Panther',
-            'Wolverine',
-            'Quicksilver',
-            'Falcon',
-            'Vision',
-            'Loki',
-            'Jean Grey',
-            'Professor X',
-        ];
+        // $uniqueCards    = [
+        //     'Spider-Man',
+        //     'Iron Man',
+        //     'Thor',
+        //     'Hulk',
+        //     'Captain America',
+        //     'Black Widow',
+        //     'Doctor Strange',
+        //     'Black Panther',
+        //     'Wolverine',
+        //     'Quicksilver',
+        //     'Falcon',
+        //     'Vision',
+        //     'Loki',
+        //     'Jean Grey',
+        //     'Professor X',
+        // ];
+        $uniqueCards = $this->generateUniqueCards();
         // Shuffle the unique cards to randomize their order.
         shuffle($uniqueCards);
 
@@ -99,5 +118,4 @@ class MemoryGameController extends ControllerBase
 
         return $grid;
     }
-
 }
