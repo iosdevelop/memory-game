@@ -1,4 +1,0 @@
-services:
-  memory_game.unique_cards:
-    class: Drupal\memory_game\MemoryGameService
-    arguments: []

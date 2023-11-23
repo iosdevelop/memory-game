@@ -10,24 +10,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
  */
 class MemoryGameController extends ControllerBase
 {
-    /**
-     * The Memory Game service.
-     *
-     * @var \Drupal\memory_game\MemoryGameService
-     */
-
-    protected $memoryGameService;
-
-    /**
-     * Constructs a new MemoryGameController object.
-     *
-     * @param \Drupal\memory_game\MemoryGameService $memory_game_service
-     *   The Memory Game service.
-     */
-    public function __construct(MemoryGameService $memory_game_service)
-    {
-        $this->memoryGameService = $memory_game_service;
-    }
 
     /**
      * Generates the memory game grid.
@@ -43,68 +25,34 @@ class MemoryGameController extends ControllerBase
     public function generateCardGrid($rows = null, $columns = null)
     {
         // Retrieve parameters from the URL
-        $rows    = isset($_GET['rows']) ? ($_GET['rows']) : 3;
-        $columns = isset($_GET['columns']) ? ($_GET['columns']) : 3;
+        $params  = $this->getParametersFromUrl();
+        $rows    = $params['rows'];
+        $columns = $params['columns'];
 
         // Validate input parameters.
-        //check if numeric
-        if (!is_numeric($rows) || !is_numeric($columns))
-            return new JsonResponse(['meta' => [
-                'success' => false,
-                'message' => 'The values of `rows` and `columns` should be numeric.'
-            ],
-                'data' => '{ }',
-            ], 400);
-        //check if equal to zero
-        elseif ($rows <= 0 || $columns <= 0) {
-            return new JsonResponse(['meta' => [
-                'success' => false,
-                'message' => 'The values of `rows` and `columns` should be greater than zero.'
-            ],
-                'data' => '{ }',
-            ], 400);
+        if ($response = $this->validateNumericParameters($rows, $columns)) {
+            return $response;
         }
-        // check if greater than 6
-        elseif ($rows > 6 || $columns > 6) {
-            return new JsonResponse(['meta' => [
-                'success' => false,
-                'message' => 'The values of `rows` or `columns` should not exceed 6.'
-            ],
-                'data' => '{ }',
-            ], 400);
-        }
-        //check if both odd
-        elseif ($rows % 2 != 0 && $columns % 2 != 0) {
-            return new JsonResponse(['meta' => [
-                'success' => false,
-                'message' => 'Either `rows` or `columns` should be even.'
-            ],
-                'data' => '{ }',
-            ], 400);
+        if ($response = $this->validateGreaterThanZero($rows, $columns)) {
+            return $response;
         }
 
+        // check if greater than 6
+        $limit = 6;
+        if ($response = $this->validateNotExceedLimit($rows, $columns, $limit)) {
+            return $response;
+        }
+
+        // check if both odd
+        if ($response = $this->validateEvenParameters($rows, $columns)) {
+            return $response;
+        }
 
         // Implement logic to generate the memory game grid.
         $uniqueCardCount = ($rows * $columns) / 2;
         $totalCardCount  = $rows * $columns;
-        //$uniqueCards     = ['D', 'G', 'S', 'B', 'R', 'A', 'N', 'W', 'Q', 'F', 'V', 'L', 'J', 'X'];
-        $uniqueCards = [
-            'Spider-Man',
-            'Iron Man',
-            'Thor',
-            'Hulk',
-            'Captain America',
-            'Black Widow',
-            'Doctor Strange',
-            'Black Panther',
-            'Wolverine',
-            'Quicksilver',
-            'Falcon',
-            'Vision',
-            'Loki',
-            'Jean Grey',
-            'Professor X',
-        ];
+        $uniqueCards     = $this->generateUniqueCards();
+
         // Shuffle the unique cards to randomize their order.
         shuffle($uniqueCards);
 
@@ -125,7 +73,6 @@ class MemoryGameController extends ControllerBase
 
         return new JsonResponse($response);
     }
-
     /**
      * Generates a 2-dimensional array representing the grid.
      *
@@ -164,5 +111,138 @@ class MemoryGameController extends ControllerBase
         }
 
         return $grid;
+    }
+    //generate function to display unique cards
+    function generateUniqueCards()
+    {
+        //$uniqueLetterCards     = ['D', 'G', 'S', 'B', 'R', 'A', 'N', 'W', 'Q', 'F', 'V', 'L', 'J', 'X'];
+        $uniqueCards = [
+            'Spider-Man',
+            'Iron Man',
+            'Thor',
+            'Hulk',
+            'Captain America',
+            'Black Widow',
+            'Doctor Strange',
+            'Black Panther',
+            'Wolverine',
+            'Quicksilver',
+            'Falcon',
+            'Vision',
+            'Loki',
+            'Jean Grey',
+            'Professor X',
+        ];
+
+        return $uniqueCards;
+    }
+    /**
+     * Retrieves parameters from the URL.
+     *
+     * @return array
+     *   An array of parameters.
+     */
+    private function getParametersFromUrl()
+    {
+        // Implement the logic to retrieve parameters from the URL.
+        // For example:
+        $request = \Drupal::request();
+        $rows = $request->query->get('rows');
+        $columns = $request->query->get('columns');
+
+        return [
+            'rows' => $rows,
+            'columns' => $columns,
+        ];
+    }
+
+    /**
+     * Validate numeric input parameters.
+     *
+     * @param int $rows
+     * @param int $columns
+     *
+     * @return JsonResponse|null
+     */
+    function validateNumericParameters($rows, $columns)
+    {
+        if (!is_numeric($rows) || !is_numeric($columns)) {
+            return new JsonResponse([
+                'meta' => [
+                    'success' => false,
+                    'message' => 'The values of `rows` and `columns` should be numeric.'
+                ],
+                'data' => '{ }',
+            ], 400);
+        }
+
+        return null;
+    }
+    /**
+     * Validate input parameters for being greater than zero.
+     *
+     * @param int $rows
+     * @param int $columns
+     *
+     * @return JsonResponse|null
+     */
+    function validateGreaterThanZero($rows, $columns)
+    {
+        if ($rows <= 0 || $columns <= 0) {
+            return new JsonResponse([
+                'meta' => [
+                    'success' => false,
+                    'message' => 'The values of `rows` and `columns` should be greater than zero.'
+                ],
+                'data' => '{ }',
+            ], 400);
+        }
+
+        return null;
+    }
+    /**
+     * Validate input parameters for not exceeding the specified limit.
+     *
+     * @param int $rows
+     * @param int $columns
+     * @param int $limit
+     *
+     * @return JsonResponse|null
+     */
+    function validateNotExceedLimit($rows, $columns, $limit)
+    {
+        if ($rows > $limit || $columns > $limit) {
+            return new JsonResponse([
+                'meta' => [
+                    'success' => false,
+                    'message' => "The values of `rows` or `columns` should not exceed $limit."
+                ],
+                'data' => '{ }',
+            ], 400);
+        }
+
+        return null;
+    }
+    /**
+     * Validate input parameters for being even.
+     *
+     * @param int $rows
+     * @param int $columns
+     *
+     * @return JsonResponse|null
+     */
+    function validateEvenParameters($rows, $columns)
+    {
+        if ($rows % 2 != 0 && $columns % 2 != 0) {
+            return new JsonResponse([
+                'meta' => [
+                    'success' => false,
+                    'message' => 'Either `rows` or `columns` should be even.'
+                ],
+                'data' => '{ }',
+            ], 400);
+        }
+
+        return null;
     }
 }
