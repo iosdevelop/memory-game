@@ -1,0 +1,4 @@
+services:
+  memory_game.validate_even_parameters:
+    class: Drupal\memory_game\ValidateEvenParameters
+    arguments: ['@request_stack']

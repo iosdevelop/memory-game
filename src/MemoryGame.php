@@ -13,23 +13,6 @@ use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Routing\RouteProviderInterface;
 
 /**
- * Modifies the core service container to register the memory_game service.
- */
-class MemoryGameServiceProvider extends ServiceProviderBase implements ServiceProviderInterface
-{
-
-    /**
-     * {@inheritdoc}
-     */
-    public function register(ContainerBuilder $container)
-    {
-        // Register the memory_game service.
-        $definition = new Definition('Drupal\memory_game\MemoryGame');
-        $container->setDefinition('memory_game', $definition);
-    }
-}
-
-/**
  * Implements hook_help().
  */
 function memory_game_help($route_name, $route_match)
@@ -64,7 +47,7 @@ function memory_game_preprocess_block(&$variables)
 class MemoryGame implements ContainerAwareInterface, ContainerInjectionInterface
 {
 
-    use ContainerAwareTrait;
+    use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
     /**
      * The route_provider service.
@@ -106,5 +89,4 @@ class MemoryGame implements ContainerAwareInterface, ContainerInjectionInterface
             }
         }
     }
-
 }

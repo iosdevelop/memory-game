@@ -44,7 +44,9 @@ class MemoryGameController extends ControllerBase
         }
 
         // check if both odd
-        if ($response = $this->validateEvenParameters($rows, $columns)) {
+        $validate_even_parameters = \Drupal::service('memory_game.validate_even_parameters');
+        $response = $validate_even_parameters->validate();
+        if ($response) {
             return $response;
         }
 
