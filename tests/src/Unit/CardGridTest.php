@@ -1,0 +1,157 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\memory_game\Unit;
+
+use Drupal\memory_game\CardGrid;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
+
+/**
+ * Tests the card grid API contract without a Drupal site.
+ */
+#[CoversClass(CardGrid::class)]
+#[Group('memory_game')]
+final class CardGridTest extends TestCase
+{
+    private function grid(int $seed = 1): CardGrid
+    {
+        return new CardGrid(CardGrid::DEFAULT_DECK, new Randomizer(new Mt19937($seed)));
+    }
+
+    /**
+     * Valid sizes, including the README cases that should succeed.
+     */
+    public static function validSizes(): array
+    {
+        return [
+            '4x6 (README)' => [4, 6],
+            '3x6 (README)' => [3, 6],
+            '6x5 uses the whole deck' => [6, 5],
+            '1x2 smallest' => [1, 2],
+            'numeric strings from a query' => ['2', '4'],
+            'surrounding whitespace' => [' 2 ', '2'],
+        ];
+    }
+
+    #[DataProvider('validSizes')]
+    public function testValidGrid(mixed $rows, mixed $columns): void
+    {
+        $result = $this->grid()->handle($rows, $columns);
+        $r = (int) $rows;
+        $c = (int) $columns;
+
+        $this->assertSame(200, $result['status']);
+        $body = $result['body'];
+        $this->assertTrue($body['meta']['success']);
+        $this->assertSame($r, $body['meta']['rows']);
+        $this->assertSame($c, $body['meta']['columns']);
+        $this->assertSame($r * $c, $body['meta']['cardCount']);
+        $this->assertSame($r * $c / 2, $body['meta']['uniqueCardCount']);
+        $this->assertSame(['maxSide' => 6, 'maxCards' => 30], $body['meta']['limits']);
+        $this->assertSame([], $body['errors']);
+
+        $cards = $body['data']['cards'];
+        $this->assertCount($r, $cards);
+        foreach ($cards as $row) {
+            $this->assertCount($c, $row);
+        }
+
+        // Every unique card appears exactly twice, and nothing else appears.
+        $unique = $body['meta']['uniqueCards'];
+        $this->assertCount($r * $c / 2, array_unique($unique));
+        $counts = array_count_values(array_merge(...$cards));
+        ksort($counts);
+        $expected = array_fill_keys($unique, 2);
+        ksort($expected);
+        $this->assertSame($expected, $counts);
+        foreach ($unique as $card) {
+            $this->assertContains($card, CardGrid::DEFAULT_DECK);
+        }
+    }
+
+    /**
+     * Invalid input, and the error each should produce.
+     */
+    public static function invalidSizes(): array
+    {
+        return [
+            // README cases.
+            '0x6 (README)' => [0, 6, [['out_of_range', 'rows']]],
+            '10x6 (README)' => [10, 6, [['out_of_range', 'rows']]],
+            '3x3 (README)' => [3, 3, [['both_odd', null]]],
+            '6x6 (README) needs 18 pairs, deck has 15' => [6, 6, [['too_many_cards', null]]],
+            'Ax6 (README)' => ['A', 6, [['not_integer', 'rows']]],
+            // Edge cases.
+            'missing rows' => [null, 4, [['missing', 'rows']]],
+            'empty rows' => ['', 4, [['missing', 'rows']]],
+            'both missing' => [null, null, [['missing', 'rows'], ['missing', 'columns']]],
+            'decimal' => ['2.5', 4, [['not_integer', 'rows']]],
+            'float' => [2.0, 4, [['not_integer', 'rows']]],
+            'exponent' => ['2e0', 4, [['not_integer', 'rows']]],
+            'negative' => [-2, 4, [['out_of_range', 'rows']]],
+            'array from rows[]=2' => [['2'], 4, [['not_integer', 'rows']]],
+            'both fields bad' => ['x', 0, [['not_integer', 'rows'], ['out_of_range', 'columns']]],
+        ];
+    }
+
+    #[DataProvider('invalidSizes')]
+    public function testInvalidGrid(mixed $rows, mixed $columns, array $expectedErrors): void
+    {
+        $result = $this->grid()->handle($rows, $columns);
+
+        $this->assertSame(400, $result['status']);
+        $body = $result['body'];
+        $this->assertFalse($body['meta']['success']);
+        $this->assertSame(['maxSide' => 6, 'maxCards' => 30], $body['meta']['limits']);
+        $this->assertNull($body['data']);
+
+        $actual = array_map(fn (array $e) => [$e['code'], $e['field']], $body['errors']);
+        $this->assertSame($expectedErrors, $actual);
+        foreach ($body['errors'] as $error) {
+            $this->assertNotSame('', $error['message']);
+        }
+    }
+
+    public function testSameSeedGivesSameGrid(): void
+    {
+        $this->assertSame(
+            $this->grid(42)->handle(4, 6),
+            $this->grid(42)->handle(4, 6),
+        );
+    }
+
+    public function testDifferentSeedsShuffle(): void
+    {
+        $this->assertNotSame(
+            $this->grid(1)->handle(4, 6)['body']['data']['cards'],
+            $this->grid(2)->handle(4, 6)['body']['data']['cards'],
+        );
+    }
+
+    public function testLimitGrowsWithDeck(): void
+    {
+        $deck = array_map(fn (int $i) => "Card $i", range(1, 18));
+        $result = (new CardGrid($deck))->handle(6, 6);
+
+        $this->assertSame(200, $result['status']);
+        $this->assertSame(['maxSide' => 6, 'maxCards' => 36], $result['body']['meta']['limits']);
+    }
+
+    public function testDuplicateDeckEntriesAreRejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new CardGrid(['Thor', 'Thor']);
+    }
+
+    public function testEmptyDeckIsRejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new CardGrid([]);
+    }
+}
