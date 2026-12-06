@@ -1,0 +1,5 @@
+# Mount the module repo (~/dev/memorygame) into the site as a custom module.
+services:
+  web:
+    volumes:
+      - ../../memorygame:/var/www/html/web/modules/custom/memory_game

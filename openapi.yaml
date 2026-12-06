@@ -1,29 +1,109 @@
 openapi: 3.1.0
 info:
-
   title: Memory Game API
-  version: 1.0.0
+  version: 2.0.0
+  description: Returns a shuffled memory game grid in which every card appears exactly twice.
 paths:
   /memory-game/card-grid:
     get:
-      summary: Generate Memory Game Grid
+      summary: Generate a memory game grid
+      description: >
+        Each side must be 1 to maxSide, at least one side must be even, and
+        rows x columns must not exceed maxCards (twice the deck size: 30 with
+        the default 15-card deck). Requires the "access content" permission.
+        Responses are never cached; every request reshuffles.
       parameters:
         - name: rows
           in: query
           required: true
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 6
+          schema: { type: integer, minimum: 1, maximum: 6 }
         - name: columns
           in: query
           required: true
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 6
+          schema: { type: integer, minimum: 1, maximum: 6 }
       responses:
         '200':
-          description: Successful response
+          description: The grid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GridResponse' }
+              example:
+                meta:
+                  success: true
+                  rows: 2
+                  columns: 2
+                  cardCount: 4
+                  uniqueCardCount: 2
+                  uniqueCards: [Thor, Loki]
+                  limits: { maxSide: 6, maxCards: 30 }
+                errors: []
+                data:
+                  cards: [[Loki, Thor], [Thor, Loki]]
         '400':
-          description: Bad request
+          description: Invalid size. Every invalid field is reported.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example:
+                meta: { success: false, limits: { maxSide: 6, maxCards: 30 } }
+                errors:
+                  - { code: not_integer, field: rows, message: '`rows` must be a whole number.' }
+                data: null
+        '403':
+          description: The user lacks the "access content" permission.
+components:
+  schemas:
+    Limits:
+      type: object
+      required: [maxSide, maxCards]
+      properties:
+        maxSide: { type: integer, description: Largest rows or columns value. }
+        maxCards: { type: integer, description: Largest rows x columns; twice the deck size. }
+    Error:
+      type: object
+      required: [code, field, message]
+      properties:
+        code:
+          type: string
+          enum: [missing, not_integer, out_of_range, both_odd, too_many_cards]
+        field:
+          type: [string, 'null']
+          enum: [rows, columns, null]
+          description: Null for errors that involve both sides (both_odd, too_many_cards).
+        message: { type: string }
+    GridResponse:
+      type: object
+      required: [meta, errors, data]
+      properties:
+        meta:
+          type: object
+          required: [success, rows, columns, cardCount, uniqueCardCount, uniqueCards, limits]
+          properties:
+            success: { const: true }
+            rows: { type: integer }
+            columns: { type: integer }
+            cardCount: { type: integer }
+            uniqueCardCount: { type: integer }
+            uniqueCards: { type: array, items: { type: string } }
+            limits: { $ref: '#/components/schemas/Limits' }
+        errors: { type: array, maxItems: 0 }
+        data:
+          type: object
+          required: [cards]
+          properties:
+            cards:
+              type: array
+              description: One array per row, each with one card name per column.
+              items: { type: array, items: { type: string } }
+    ErrorResponse:
+      type: object
+      required: [meta, errors, data]
+      properties:
+        meta:
+          type: object
+          required: [success, limits]
+          properties:
+            success: { const: false }
+            limits: { $ref: '#/components/schemas/Limits' }
+        errors: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Error' } }
+        data: { type: 'null' }
