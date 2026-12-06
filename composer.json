@@ -1,11 +1,10 @@
 {
     "name": "amorrison/memorygame",
     "description": "Drupal module that provides an HTTP API endpoint for building a memory game.",
-    "type": "project",
+    "type": "drupal-module",
     "autoload": {
         "psr-4": {
-            "Drupal\\memory_game\\": "src/",
-            "Drupal\\Tests\\block\\Traits\\": "core/modules/block/tests/src/Traits/"
+            "Drupal\\memory_game\\": "src/"
         }
     },
     "authors": [
@@ -13,5 +12,19 @@
             "name": "Andre Morrison",
             "email": "2767465+iosdevelop@users.noreply.github.com"
         }
-    ]
+    ],
+    "autoload-dev": {
+        "psr-4": {
+            "Drupal\\Tests\\memory_game\\": "tests/src/"
+        }
+    },
+    "require": {
+        "php": ">=8.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "12.5.45"
+    },
+    "scripts": {
+        "test:unit": "phpunit --testsuite unit"
+    }
 }

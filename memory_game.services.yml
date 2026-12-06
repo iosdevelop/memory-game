@@ -1,4 +1,5 @@
 services:
-  memory_game.validate_even_parameters:
-    class: Drupal\memory_game\ValidateEvenParameters
-    arguments: ['@request_stack']
+  # Built with its defaults: the 15-card deck and a secure Randomizer. To use
+  # another deck, add arguments: [['Card A', 'Card B', ...]].
+  Drupal\memory_game\CardGrid:
+    autowire: false

@@ -1,14 +1,13 @@
 memory_game.card_grid:
   path: '/memory-game/card-grid'
   defaults:
-    _controller: '\Drupal\memory_game\Controller\MemoryGameController::generateCardGrid'
+    _controller: '\Drupal\memory_game\Controller\MemoryGameController::cardGrid'
+  methods: [GET]
   requirements:
     _permission: 'access content'
   options:
-    parameters:
-      rows:
-        type: 'integer'
-        size: 2
-      columns:
-        type: 'integer'
-        size: 2
+    # Every request must reshuffle. A plain JsonResponse is already
+    # uncacheable; this keeps it that way if the controller ever returns a
+    # CacheableJsonResponse. CardGridEndpointTest checks a repeat request is
+    # not a page-cache HIT.
+    no_cache: TRUE

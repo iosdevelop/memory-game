@@ -1,11 +1,5 @@
 name: 'Memory Game'
 type: module
-description: 'Provides an HTTP API endpoint for a memory game in Drupal.'
+description: 'Provides an HTTP API endpoint that returns a shuffled memory game grid.'
 package: Custom
-core_version_requirement: ^8 || ^9
-version: 1.0.0
-dependencies:
-  - drupal:openapi
-  - drupal:serialization
-  - drupal:system
-  - drupal:user
+core_version_requirement: ^12
