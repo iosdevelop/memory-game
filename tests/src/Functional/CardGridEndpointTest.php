@@ -18,64 +18,83 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('memory_game')]
 #[RunTestsInSeparateProcesses]
-final class CardGridEndpointTest extends BrowserTestBase
-{
-    protected static $modules = ['memory_game', 'help', 'page_cache'];
+final class CardGridEndpointTest extends BrowserTestBase {
 
-    protected $defaultTheme = 'stark';
+  /**
+   * The endpoint path.
+   */
+  private const PATH = 'memory-game/card-grid';
 
-    private const PATH = 'memory-game/card-grid';
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = ['memory_game', 'help', 'page_cache'];
 
-    /**
-     * @param array<string, mixed> $query
-     *
-     * @return array<string, mixed>
-     */
-    private function getJson(array $query): array
-    {
-        $body = $this->drupalGet(self::PATH, ['query' => $query]);
-        $this->assertSession()->responseHeaderContains('Content-Type', 'application/json');
-        return json_decode($body, true, flags: JSON_THROW_ON_ERROR);
-    }
+  /**
+   * {@inheritdoc}
+   */
+  protected $defaultTheme = 'stark';
 
-    public function testAnonymousWithAccessContent(): void
-    {
-        $anonymous = Role::load(RoleInterface::ANONYMOUS_ID);
-        $this->assertNotNull($anonymous);
-        $this->grantPermissions($anonymous, ['access content']);
+  /**
+   * Requests the endpoint and decodes the JSON body.
+   *
+   * @param array<string, mixed> $query
+   *   The query string values.
+   *
+   * @return array<string, mixed>
+   *   The decoded response body.
+   */
+  private function getJson(array $query): array {
+    $body = $this->drupalGet(self::PATH, ['query' => $query]);
+    $this->assertSession()->responseHeaderContains('Content-Type', 'application/json');
+    return json_decode($body, TRUE, flags: JSON_THROW_ON_ERROR);
+  }
 
-        $data = $this->getJson(['rows' => 4, 'columns' => 6]);
-        $this->assertSession()->statusCodeEquals(200);
-        $this->assertTrue($data['meta']['success']);
-        $this->assertCount(4, $data['data']['cards']);
-        $this->assertCount(6, $data['data']['cards'][0]);
+  /**
+   * Tests the endpoint for anonymous users with "access content".
+   */
+  public function testAnonymousWithAccessContent(): void {
+    $anonymous = Role::load(RoleInterface::ANONYMOUS_ID);
+    $this->assertNotNull($anonymous);
+    $this->grantPermissions($anonymous, ['access content']);
 
-        // Must never come from the page cache: every request reshuffles. A
-        // repeat request would be a HIT if the response were cacheable.
-        $this->getJson(['rows' => 4, 'columns' => 6]);
-        $this->assertSession()->responseHeaderContains('X-Drupal-Cache', 'UNCACHEABLE');
+    $data = $this->getJson(['rows' => 4, 'columns' => 6]);
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertTrue($data['meta']['success']);
+    $this->assertCount(4, $data['data']['cards']);
+    $this->assertCount(6, $data['data']['cards'][0]);
 
-        $data = $this->getJson(['rows' => 6, 'columns' => 6]);
-        $this->assertSession()->statusCodeEquals(400);
-        $this->assertSame('too_many_cards', $data['errors'][0]['code']);
+    // Must never come from the page cache: every request reshuffles. A
+    // repeat request would be a HIT if the response were cacheable.
+    $this->getJson(['rows' => 4, 'columns' => 6]);
+    $this->assertSession()->responseHeaderContains('X-Drupal-Cache', 'UNCACHEABLE');
 
-        // Non-scalar query values are a 400 from CardGrid, not an exception.
-        $data = $this->getJson(['rows' => ['2'], 'columns' => 2]);
-        $this->assertSession()->statusCodeEquals(400);
-        $this->assertSame('not_integer', $data['errors'][0]['code']);
-    }
+    $data = $this->getJson(['rows' => 6, 'columns' => 6]);
+    $this->assertSession()->statusCodeEquals(400);
+    $this->assertSame('too_many_cards', $data['errors'][0]['code']);
 
-    public function testDeniedWithoutAccessContent(): void
-    {
-        $this->drupalGet(self::PATH, ['query' => ['rows' => 2, 'columns' => 2]]);
-        $this->assertSession()->statusCodeEquals(403);
-    }
+    // Non-scalar query values are a 400 from CardGrid, not an exception.
+    $data = $this->getJson(['rows' => ['2'], 'columns' => 2]);
+    $this->assertSession()->statusCodeEquals(400);
+    $this->assertSame('not_integer', $data['errors'][0]['code']);
+  }
 
-    public function testHelpPage(): void
-    {
-        $this->drupalLogin($this->drupalCreateUser(['access help pages']));
-        $this->drupalGet('admin/help/memory_game');
-        $this->assertSession()->statusCodeEquals(200);
-        $this->assertSession()->pageTextContains('returns a shuffled memory game grid as JSON');
-    }
+  /**
+   * Tests that users without "access content" are denied.
+   */
+  public function testDeniedWithoutAccessContent(): void {
+    $this->drupalGet(self::PATH, ['query' => ['rows' => 2, 'columns' => 2]]);
+    $this->assertSession()->statusCodeEquals(403);
+  }
+
+  /**
+   * Tests the help page from hook_help().
+   */
+  public function testHelpPage(): void {
+    $this->drupalLogin($this->drupalCreateUser(['access help pages']));
+    $this->drupalGet('admin/help/memory_game');
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->pageTextContains('returns a shuffled memory game grid as JSON');
+  }
+
 }

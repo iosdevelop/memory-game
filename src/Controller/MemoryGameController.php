@@ -15,22 +15,21 @@ use Symfony\Component\HttpFoundation\Request;
  * All validation and grid building lives in CardGrid; see that class for the
  * response format. ControllerBase's AutowireTrait injects CardGrid.
  */
-final class MemoryGameController extends ControllerBase
-{
-    public function __construct(private readonly CardGrid $cardGrid)
-    {
-    }
+final class MemoryGameController extends ControllerBase {
 
-    /**
-     * GET /memory-game/card-grid?rows=R&columns=C
-     */
-    public function cardGrid(Request $request): JsonResponse
-    {
-        // all() rather than get(): get() throws on non-scalar values such as
-        // ?rows[]=2, which should be a 400 from CardGrid, not an exception.
-        $query = $request->query->all();
-        $result = $this->cardGrid->handle($query['rows'] ?? null, $query['columns'] ?? null);
+  public function __construct(private readonly CardGrid $cardGrid) {
+  }
 
-        return new JsonResponse($result['body'], $result['status']);
-    }
+  /**
+   * GET /memory-game/card-grid?rows=R&columns=C.
+   */
+  public function cardGrid(Request $request): JsonResponse {
+    // all() rather than get(): get() throws on non-scalar values such as
+    // ?rows[]=2, which should be a 400 from CardGrid, not an exception.
+    $query = $request->query->all();
+    $result = $this->cardGrid->handle($query['rows'] ?? NULL, $query['columns'] ?? NULL);
+
+    return new JsonResponse($result['body'], $result['status']);
+  }
+
 }
