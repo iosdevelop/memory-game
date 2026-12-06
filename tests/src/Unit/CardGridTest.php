@@ -26,6 +26,8 @@ final class CardGridTest extends TestCase
 
     /**
      * Valid sizes, including the README cases that should succeed.
+     *
+     * @return array<string, array{mixed, mixed}>
      */
     public static function validSizes(): array
     {
@@ -77,6 +79,8 @@ final class CardGridTest extends TestCase
 
     /**
      * Invalid input, and the error each should produce.
+     *
+     * @return array<string, array{mixed, mixed, list<array{string, ?string}>}>
      */
     public static function invalidSizes(): array
     {
@@ -100,6 +104,10 @@ final class CardGridTest extends TestCase
         ];
     }
 
+    /**
+     * @param list<array{string, ?string}> $expectedErrors
+     *   Expected [code, field] pairs, in order.
+     */
     #[DataProvider('invalidSizes')]
     public function testInvalidGrid(mixed $rows, mixed $columns, array $expectedErrors): void
     {

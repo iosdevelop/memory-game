@@ -79,7 +79,7 @@ final class CardGrid
      * @param mixed $columns
      *   The raw "columns" query value.
      *
-     * @return array{status: int, body: array}
+     * @return array{status: int, body: array<string, mixed>}
      */
     public function handle(mixed $rows, mixed $columns): array
     {
@@ -88,7 +88,7 @@ final class CardGrid
         $c = $this->parseSide('columns', $columns, $errors);
 
         // Cross-field rules only make sense once both sides are valid.
-        if ($errors === []) {
+        if ($r !== null && $c !== null) {
             if ($r % 2 !== 0 && $c % 2 !== 0) {
                 $errors[] = $this->error('both_odd', null, 'Either `rows` or `columns` must be even, so every card has a pair.');
             } elseif ($r * $c > $this->maxCards()) {
@@ -99,7 +99,7 @@ final class CardGrid
             }
         }
 
-        if ($errors !== []) {
+        if ($errors !== [] || $r === null || $c === null) {
             return [
                 'status' => 400,
                 'body' => [
@@ -153,6 +153,11 @@ final class CardGrid
      *
      * Accepts an int, or a string holding a whole number (surrounding
      * whitespace allowed). Rejects floats, decimals, exponents and arrays.
+     *
+     * @param list<array{code: string, field: ?string, message: string}> $errors
+     *
+     * @return int<1, max>|null
+     *   The side length (1 to MAX_SIDE), or NULL if it was invalid.
      */
     private function parseSide(string $field, mixed $value, array &$errors): ?int
     {

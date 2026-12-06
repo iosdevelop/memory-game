@@ -1,0 +1,9 @@
+# Run from a Drupal 12 site that has drupal/core-dev installed, e.g. the DDEV
+# site: vendor/bin/phpstan analyse -c web/modules/custom/memory_game/phpstan.neon.dist
+# phpstan-drupal and the deprecation rules load through phpstan/extension-installer.
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests
+    treatPhpDocTypesAsCertain: false
