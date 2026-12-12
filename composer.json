@@ -2,6 +2,7 @@
     "name": "amorrison/memorygame",
     "description": "Drupal module that provides an HTTP API endpoint for building a memory game.",
     "type": "drupal-module",
+    "license": "GPL-2.0-or-later",
     "autoload": {
         "psr-4": {
             "Drupal\\memory_game\\": "src/"
