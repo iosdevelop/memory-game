@@ -4,7 +4,7 @@ A Drupal 12 module with one HTTP endpoint that returns a shuffled memory game gr
 
 ## Requirements
 
-- Drupal 12 (tested on 12.0.0-beta2)
+- Drupal 12 (tested on 12.0.1)
 - PHP 8.5
 
 ## Install
@@ -113,8 +113,8 @@ The functional tests need a Drupal 12 site. One way to set one up is with DDEV, 
 mkdir ../memorygame-site && cd ../memorygame-site
 ddev config --project-name=memorygame-d12 --project-type=drupal12 --docroot=web --php-version=8.5
 ddev start
-ddev composer create-project drupal/recommended-project:12.0.0-beta2 --no-interaction
-ddev composer require --dev --no-interaction drupal/core-dev:12.0.0-beta2
+ddev composer create-project drupal/recommended-project:12.0.1 --no-interaction
+ddev composer require --dev --no-interaction drupal/core-dev:12.0.1
 # drupal/core's release archive leaves out tests/, which holds BrowserTestBase.
 ddev composer config preferred-install.drupal/core source
 ddev composer reinstall drupal/core --no-interaction
