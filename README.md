@@ -120,10 +120,10 @@ ddev composer config preferred-install.drupal/core source
 ddev composer reinstall drupal/core --no-interaction
 # Mount the module into the site. Do this after create-project: that command
 # refuses to run if web/modules already exists.
-cp ../memorygame/dev/ddev/docker-compose.mounts.yaml .ddev/ && ddev restart
+cp ../memory-game/dev/ddev/docker-compose.mounts.yaml .ddev/ && ddev restart
 # Install into MariaDB. Core's `dr install` only supports SQLite, and Drush
 # has no Drupal 12 release yet.
-mkdir -p scripts && cp ../memorygame/dev/ddev/install-mysql.php scripts/
+mkdir -p scripts && cp ../memory-game/dev/ddev/install-mysql.php scripts/
 ddev exec php scripts/install-mysql.php
 ddev exec vendor/bin/dr en memory_game
 ```
